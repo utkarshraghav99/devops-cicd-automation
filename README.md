@@ -1,4 +1,24 @@
-# Quote service delivery pipeline
+# Kubernetes delivery pipeline
+
+[![Verify](https://github.com/utkarshraghav99/devops-cicd-automation/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/utkarshraghav99/devops-cicd-automation/actions/workflows/verify.yml)  ·  [Utkarsh Raghav · DevOps portfolio](https://github.com/utkarshraghav99/aws-to-gcp-kubernetes-migration/blob/main/PORTFOLIO.md)
+
+**Promote a single scanned Docker image from Dev to QA using Helm.**
+
+[Build and promotion script](pipeline.sh) · [Workflow](.github/workflows/verify.yml) · [Verified run](https://github.com/utkarshraghav99/devops-cicd-automation/actions/runs/51507381209)
+
+```mermaid
+flowchart TD
+A[API tests and Helm lint] --> B[Docker build]
+B --> C{Trivy scan}
+C -->|Pass| D[Deploy to Dev]
+C -->|Fail| E[Stop]
+D --> F{Correct quote}
+F -->|Yes| G[Deploy and check QA]
+F -->|No| H[Roll back or uninstall]
+```
+
+**Test coverage** — GitHub Actions deployed to both namespaces in kind. Both returned `INR 120`. Jenkins uses the same script but was not exercised in this run.
+
 One Git commit produces one image. GitHub Actions and Jenkins share the same Bash entry point. The pipeline checks the API, lints Helm, builds Docker, rejects fixable HIGH or CRITICAL findings in Trivy, then promotes the same image from dev (one replica) to QA (two).
 
 ## Try it
