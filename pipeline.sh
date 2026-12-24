@@ -6,7 +6,10 @@ image="quotes:$(git rev-parse --short HEAD)"
 python3 test_app.py
 helm lint chart
 docker build -t "$image" .
-trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$image"
+docker save "$image" -o quotes.tar
+trap 'rm -f quotes.tar' EXIT
+docker run --rm -v "$PWD/quotes.tar:/quotes.tar:ro" aquasec/trivy:latest image --input /quotes.tar --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1
+rm -f quotes.tar
 kind create cluster --name "$cluster" --wait 120s
 trap 'kind delete cluster --name "$cluster"' EXIT
 kind load docker-image "$image" --name "$cluster"

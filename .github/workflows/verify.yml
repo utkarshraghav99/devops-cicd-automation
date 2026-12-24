@@ -11,8 +11,5 @@ jobs:
       - uses: azure/setup-helm@v4
         with:
           version: v3.17.3
-      - uses: aquasecurity/setup-trivy@v0.2.3
-        with:
-          version: v0.61.1
-      - run: go install sigs.k8s.io/kind@v0.27.0
-      - run: PATH="$(go env GOPATH)/bin:$PATH" bash pipeline.sh
+      - run: curl -fsSL https://kind.sigs.k8s.io/dl/v0.30.0/kind-linux-amd64 -o kind && sudo install kind /usr/local/bin/kind
+      - run: bash pipeline.sh

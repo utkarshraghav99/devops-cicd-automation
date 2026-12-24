@@ -8,7 +8,7 @@ Open the cloned repository in VS Code. In a Linux or WSL terminal:
     helm template quotes chart --namespace qa --set replicas=2
     bash pipeline.sh
 
-The first command needs only Python 3. The pipeline needs Bash, Git, Docker, Trivy, kind, kubectl, Helm 3 and jq. Use an isolated runner with a disposable kubeconfig. Jenkins expects these tools on an agent labelled kind. No registry credentials are needed.
+The first command needs only Python 3. The pipeline needs Bash, Git, Docker, kind, kubectl, Helm 3 and jq. Use an isolated runner with a disposable kubeconfig. Jenkins expects these tools on an agent labelled kind. No registry credentials are needed.
 
 ## What to inspect
 In Actions → Verify, look for two INR 120 responses. Helm waits for readiness before the API server proxies a real request to each Service. A failed readiness check triggers atomic rollback on upgrade or removal on first install. A bad quote triggers a separate rollback or uninstall. The normal run uses fresh namespaces so only first installs occur. The temporary cluster is deleted on exit.
