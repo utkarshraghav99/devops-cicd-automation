@@ -1,0 +1,18 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - uses: aquasecurity/setup-trivy@v0.2.3
+        with:
+          version: v0.61.1
+      - run: go install sigs.k8s.io/kind@v0.27.0
+      - run: PATH="$(go env GOPATH)/bin:$PATH" bash pipeline.sh
